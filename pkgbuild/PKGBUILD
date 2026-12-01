@@ -2,7 +2,9 @@
 
 pkgname=gnome-rounded-blur
 pkgdesc="Rounded-corner blur effect for GNOME Shell, used by Frosted Glass and Big Clipboard"
-depends=('glib2' 'mutter>=51')
+# Linked against mutter 51's own libraries: the next GNOME must not install
+# until this package is rebuilt for it, so raise both numbers together.
+depends=('glib2' 'mutter>=51' 'mutter<52')
 makedepends=('git' 'meson' 'gobject-introspection' 'gjs')
 #optdepends=('')
 #conflicts=('')
