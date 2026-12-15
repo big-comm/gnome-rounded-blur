@@ -25,11 +25,12 @@ It is used by:
 
 - The library is optional at runtime. Before loading it, each extension checks
   it in a separate `gjs` process with every symbol resolved (`LD_BIND_NOW=1`).
-  If the check fails or times out, the extension falls back to `Shell.BlurEffect`
-  and GNOME Shell keeps running.
+  If the check fails or times out, GNOME Shell keeps running without it: Frosted
+  Glass blurs the wallpaper instead and repeats the check, and Big Clipboard's
+  blurred panel option has no effect.
 - GNOME Shell loads the library once per session. Log out and back in after
   installing or upgrading it.
-- It requires GNOME 51 or later. On GNOME 50 the package is installed together
+- It requires GNOME 51. On GNOME 50 the package is installed together
   with the GNOME 51 upgrade by a full system update (`pacman -Syu`).
 
 ## Package contents
@@ -76,7 +77,9 @@ makepkg -si
 
 The library links against mutter's versioned libraries (`libmutter-clutter-51`,
 `libmutter-cogl-51`). **Rebuild this package for every new GNOME major release.**
-Until it is rebuilt, the extensions detect the mismatch and use rectangular blur.
+The package depends on that exact mutter major (`mutter>=51`, `mutter<52`), so
+pacman holds the next GNOME back until the rebuilt package is in the repository;
+raise both numbers in the PKGBUILD when rebuilding.
 
 To import a new upstream release:
 
