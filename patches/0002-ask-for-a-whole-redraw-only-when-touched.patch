@@ -1,0 +1,63 @@
+diff --git a/upstream/src/rounded-blur-effect.c b/upstream/src/rounded-blur-effect.c
+--- a/upstream/src/rounded-blur-effect.c
++++ b/upstream/src/rounded-blur-effect.c
+@@ -764,9 +764,9 @@
+  * drawn. Blurring that again shows the clipped part in a different shade for a
+  * frame, so such a redraw keeps the blur of the last whole one.
+  */
+-static gboolean
+-redraw_covers_surface (GbBlurEffect        *self,
+-                       ClutterPaintContext *paint_context)
++static MtkRegionOverlap
++redraw_over_surface (GbBlurEffect        *self,
++                     ClutterPaintContext *paint_context)
+ {
+   ClutterStageView *stage_view;
+   const MtkRegion *redraw_clip;
+@@ -777,7 +777,7 @@
+   stage_view = clutter_paint_context_get_stage_view (paint_context);
+   redraw_clip = clutter_paint_context_get_redraw_clip (paint_context);
+   if (!stage_view || !redraw_clip)
+-    return TRUE;
++    return MTK_REGION_OVERLAP_IN;
+ 
+   clutter_actor_get_transformed_position (self->actor, &x, &y);
+   clutter_actor_get_transformed_size (self->actor, &width, &height);
+@@ -791,10 +791,9 @@
+   /* The clip never reaches the part of a surface outside the view. */
+   clutter_stage_view_get_layout (stage_view, &view_layout);
+   if (!mtk_rectangle_intersect (&surface, &view_layout, &surface))
+-    return TRUE;
++    return MTK_REGION_OVERLAP_OUT;
+ 
+-  return mtk_region_contains_rectangle (redraw_clip, &surface) ==
+-         MTK_REGION_OVERLAP_IN;
++  return mtk_region_contains_rectangle (redraw_clip, &surface);
+ }
+ 
+ static gboolean
+@@ -832,7 +831,7 @@
+     case GB_BLUR_MODE_BACKGROUND:
+       return !blur_cached ||
+              !blur_matches_surface (self, paint_context) ||
+-             redraw_covers_surface (self, paint_context);
++             redraw_over_surface (self, paint_context) == MTK_REGION_OVERLAP_IN;
+     }
+ 
+   return TRUE;
+@@ -904,10 +903,13 @@
+ 
+           /* What is behind the surface may have changed inside the clip, so
+            * ask for a whole redraw. A clip that can never cover the surface
+-           * must not keep the compositor painting.
++           * must not keep the compositor painting. Clutter also paints a
++           * surface the clip does not touch, and nothing changed behind it:
++           * asking there made two such surfaces redraw each other forever.
+            */
+           if (self->mode == GB_BLUR_MODE_BACKGROUND &&
+-              self->partial_redraws < MAX_PARTIAL_REDRAWS)
++              self->partial_redraws < MAX_PARTIAL_REDRAWS &&
++              redraw_over_surface (self, paint_context) == MTK_REGION_OVERLAP_PART)
+             {
+               self->partial_redraws++;
+               clutter_effect_queue_repaint (effect);
