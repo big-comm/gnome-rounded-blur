@@ -60,6 +60,7 @@ applied by the PKGBUILD before the build:
 | Patch | What it fixes |
 |---|---|
 | `0001-keep-the-blur-across-clipped-redraws.patch` | Blurred surfaces flickered while something above them animated. A redraw clipped to part of a surface blurred a framebuffer that already held the surface itself, so that part showed in a different shade for a frame. Such a redraw keeps the last whole blur and asks for a whole redraw. |
+| `0002-ask-for-a-whole-redraw-only-when-touched.patch` | The first patch asked for a whole redraw even when the clip did not touch the surface, which Clutter paints all the same. Two blurred surfaces, such as the panel and the dock, then kept redrawing each other about 50 times a second on an idle screen. Applies on top of the first patch. |
 
 Drop a patch when the release that carries its fix is imported.
 
